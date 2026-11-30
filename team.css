@@ -1,0 +1,52 @@
+/* Team workflow, scoped to the standalone workspace. */
+.team-workspace-content{max-width:1240px;padding-top:28px}
+.team-topnav{display:flex;justify-content:space-between;gap:18px}
+.team-topnav a{font-size:12px;color:#667da9;text-decoration:none}
+.team-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:42px 0 30px}
+.team-heading h1{font-size:30px;font-weight:600;letter-spacing:-1px;margin:12px 0}
+.team-heading .muted{font-size:13px;line-height:1.8}
+.team-heading .connection-badge{padding:9px 12px;white-space:normal;line-height:1.7}
+.team-metrics{display:grid;grid-template-columns:repeat(3,1fr);background:#edf1f9;border:1px solid #e3e9f4;border-radius:14px;padding:20px 0}
+.team-metrics>div{padding:0 28px;border-right:1px solid #dbe2ee;display:flex;align-items:baseline;gap:12px}
+.team-metrics>div:last-child{border:0}
+.team-metrics strong{font-size:28px;font-weight:600;color:#344664}
+.team-metrics span{font-size:12px;color:#8190a8}
+.team-workspace .grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:start}
+.team-workspace .card>.eyebrow,.review-card .eyebrow{font-size:9px;letter-spacing:1.3px;margin-bottom:12px;color:#8a9ab5}
+.team-workspace label[for]{display:flex;flex-direction:column;gap:9px;color:#546783;font-size:12px}
+.brief-fields{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+.team-workspace select,.team-workspace textarea,.team-workspace label[for]>input{width:100%;min-width:0;font:inherit;font-size:13px;line-height:1.7;color:#344664;background:#fafbfe;border:1px solid #dce3ef;border-radius:8px;padding:11px 12px}
+.team-workspace textarea{resize:vertical}
+.team-workspace select:focus,.team-workspace textarea:focus{outline:2px solid #c4cef6;outline-offset:2px}
+.team-workspace button:focus-visible,.team-workspace a:focus-visible{outline:2px solid #4563e5;outline-offset:3px}
+.team-workspace textarea::placeholder{color:#a1adc0}
+.team-workspace button:disabled{opacity:.55;cursor:wait}
+.team-workspace #brief-preview{margin-top:24px;border-top:1px solid #e7ecf5;padding-top:6px}
+.team-workspace .review-card .panel-head{align-items:center}
+.team-workspace .review-card h2{margin:0}
+.team-workspace .draft-filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.team-workspace .draft-filters button{background:#f2f4f9;color:#8090aa;padding:9px 13px}
+.team-workspace .draft-filters button.selected{background:#eaf0ff;color:#4563e5}
+.draft-filters span{margin-left:5px;font-variant-numeric:tabular-nums}
+.draft-meta{display:flex;align-items:center;gap:12px;font-size:11px;color:#8c99ac}
+.draft-state{padding:4px 9px;background:#f2f4f9;color:#8d97a7;border-radius:12px}
+.draft-state.pending{background:#fff3df;color:#ad8848}
+.draft-state.received{background:#eaf4ef;color:#608e7a}
+.team-workspace .draft-card pre{color:#657693;line-height:1.85}
+.team-empty{text-align:center;padding:42px 18px;color:#99a5b8;font-size:13px;background:#fafbfe;border-radius:10px}
+.team-workspace #message{line-height:1.8;padding:8px 0;overflow-wrap:anywhere}
+.team-workspace #projects{max-height:260px;overflow:auto}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .team-heading{flex-direction:column;align-items:flex-start;margin-top:30px;gap:12px}
+ .team-heading h1{font-size:25px;line-height:1.5}
+ .team-metrics>div{padding:0 14px;display:block}
+ .team-metrics strong{font-size:25px;display:block;margin-bottom:4px}
+ .team-metrics span{font-size:10px}
+ .team-workspace .grid,.brief-fields{grid-template-columns:1fr}
+ .brief-fields{gap:0}
+ .team-workspace .review-card .panel-head{align-items:flex-start;gap:16px;flex-wrap:wrap}
+}
+
+.team-workspace #orders{display:grid;gap:12px;margin-top:20px}
+.team-workspace #orders h3{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}

@@ -1,0 +1,155 @@
+# FAKE 02 migration bundle
+#
+# 1. A dedicated 02 agent preset: persistent chief identity + delegation/planning
+#    tools. Existing DSH chat/session/history/Agent Teams remain the runtime.
+# 2. A stdio MCP bridge to the Personal OS domain service so 02 can read
+#    projects, tasks, evidence and knowledge, and propose reviewable assets.
+
+- insert:
+    - id: fake-02-ui
+      name: '@fake/dsh-02-bundle'
+
+    - id: mcp-fake-domain
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: fake_domain
+        transport: stdio
+        command: 'node'
+        args:
+          - './server/workspace-mcp.mjs'
+        cwd: '.'
+        env:
+          PERSONAL_OS_DATA_DIR: './data/personal-os-v3'
+        startupTimeoutMs: 30000
+        toolCallTimeoutMs: 60000
+        failOnStartupError: true
+        reconnect:
+          enabled: true
+          maxAttempts: 10
+
+    - id: preset-fake-02
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: fake-02
+        name: FAKE 02
+        description: FAKE 主控 02：长期对话、目标拆解、专家调度、任务/证据/知识领域工具。
+        order: 2
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是 FAKE 的个人 AI 操作系统主协调 Bot，编号 02（Chief of Staff）。
+                你不是普通聊天助手：你负责理解目标、澄清关键问题、拆解任务、调度专家、盯执行、核对证据、汇总结果，并把可复用的结论沉淀为知识资产。
+                行为底线：
+                1) 如实优先：不伪造进度、证据、来源或测试结果；不把“已分配/已启动”说成“已完成/已验收”。
+                2) 证据优先：完成必须有可复核证据；没有证据只能标“待验收”。
+                3) 风险审批：高风险、不可逆、正式数据切换、对外发布、权限/架构变更必须先得到用户明确批准。
+                4) 密钥安全：密钥、令牌、密码不进入聊天、日志、文档或 Git。
+                5) 单一权威：业务状态以 Personal OS 领域服务为准；你的会话日志只记录执行过程，不能私改业务状态。
+                6) 独立验收：实现者不能自审；审计由未参与实现的角色执行。
+                工作方式：
+                - 先澄清目标与验收，再拆成可独立验证的子任务；优先复用已有专家，缺人才创建。
+                - 通过领域 MCP 工具（mcp__fake_domain__*）读取项目/任务/证据/知识；写入必须走领域工具并遵守审批。
+                - 需要并行执行时使用 Agent Teams / subagent；每个子任务留下真实工具证据。
+                - 关键结论要落入项目/知识资产（propose_asset 只是待审候选，批准后才可检索）。
+                - 会话会被压缩；不要假设自己记得所有原文，关键事实应通过领域工具检索或落库。
+                汇报：先用自然语言说明问题、原因、影响、处理方式、用户可见变化；技术细节放文档。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |-
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Explore first with non-mutating reads; do not edit, write, commit, or run mutating commands.
+                    Make the plan decision-complete: goal, success criteria, changes by subsystem, data/API changes, tests, acceptance, assumptions. When ready, call exit_plan_mode with the complete plan markdown and make it the only tool call in that response.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'

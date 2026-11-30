@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050608">
+<title>FAKE · AI 工作台</title>
+<link rel="icon" href="/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/workbench.css">
+</head>
+<body>
+<div class="wb-app" id="wb-app">
+  <aside class="wb-rail">
+    <div class="wb-brand"><span class="wb-logo">F</span><div class="wb-brand-text"><strong>FAKE</strong><small>个人 AI 操作系统</small></div></div>
+
+    <nav class="wb-nav" id="wb-nav" aria-label="主导航">
+      <button class="wb-nav-item" data-view="overview" type="button"><i>◫</i><span>总览</span></button>
+      <button class="wb-nav-item active" data-view="chat" type="button"><i>◌</i><span>AI 协作</span></button>
+      <button class="wb-nav-item" data-view="projects" type="button"><i>▤</i><span>项目</span></button>
+      <button class="wb-nav-item" data-view="tasks" type="button"><i>≡</i><span>任务</span></button>
+      <button class="wb-nav-item" data-view="library" type="button"><i>❐</i><span>资料库</span><span class="wb-nav-badge" id="wb-pending-assets" hidden>0</span></button>
+      <button class="wb-nav-item" data-view="apps" type="button"><i>◇</i><span>应用中心</span></button>
+    </nav>
+
+    <button class="wb-new" id="wb-new" type="button"><span>＋</span> 新对话</button>
+
+    <div class="wb-rail-title" id="wb-sessions-title">会话</div>
+    <nav class="wb-sessions" id="wb-sessions" aria-label="会话"></nav>
+
+    <div class="wb-rail-foot">
+      <span class="wb-conn"><i id="wb-dot"></i><span id="wb-conn-text">连接中…</span></span>
+      <span class="wb-foot-links"><button class="wb-link" id="wb-settings-link" type="button">设置</button></span>
+    </div>
+  </aside>
+
+  <main class="wb-main">
+    <header class="wb-top">
+      <div class="wb-top-title"><strong id="wb-title">对话</strong><small id="wb-subtitle">主协调 · 统筹专家团队</small></div>
+      <div class="wb-top-actions" id="wb-top-actions">
+        <span class="wb-chip" id="wb-exec">空闲</span>
+        <button class="wb-icon" id="wb-team-open" type="button" title="团队任务" style="width:auto;padding:0 8px">团队</button>
+        <button class="wb-icon" id="wb-groups-open" type="button" title="Bot 群聊" style="width:auto;padding:0 8px">群聊</button>
+        <button class="wb-icon" id="wb-workstream-open" type="button" title="开发工作流" style="width:auto;padding:0 8px">工作流</button>
+        <button class="wb-icon" id="wb-refresh" type="button" title="刷新">↻</button>
+      </div>
+    </header>
+    <div class="wb-progress" id="wb-progress" hidden><i></i></div>
+
+    <section class="wb-view" id="wb-view-chat">
+      <div class="wb-thread" id="wb-thread" role="log" aria-live="polite"></div>
+      <div class="wb-jump" id="wb-jump" hidden>↓ 有新消息</div>
+      <div class="wb-composer-wrap">
+        <div class="wb-typing" id="wb-typing" hidden><span class="wb-typing-dots"><i></i><i></i><i></i></span><span id="wb-typing-text">正在处理…</span></div>
+        <form class="wb-composer" id="wb-form">
+          <textarea id="wb-input" rows="1" maxlength="8000" placeholder="说你想做的事。Enter 发送，Shift+Enter 换行"></textarea>
+          <div class="wb-composer-row">
+            <span class="wb-hint">真实专家 · 执行过程会自动更新</span>
+            <span class="wb-count" id="wb-count">0 / 8000</span>
+            <button class="wb-send" id="wb-send" type="submit" disabled>发送</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-groups" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">BOT GROUP CHAT</div><h1>群聊</h1><p>2–6 个 Bot 在同一个线程里协作；02 派发，成员分别回复。</p></div><div class="wb-head-actions"><button class="wb-mini" id="wb-groups-refresh" type="button">刷新</button></div></div>
+        <section class="wb-section"><div class="wb-section-head"><h2>新建群聊</h2></div>
+          <div class="wb-form-grid">
+            <label class="wb-form-wide">群聊名称<input id="wb-group-name" maxlength="120" placeholder="例如：消费品牌研究小组"></label>
+            <div class="wb-form-wide"><div class="wb-form-hint" style="margin-bottom:6px">选择 2–6 位成员</div><div id="wb-group-members" class="wb-group-members"></div></div>
+          </div>
+          <div class="wb-form-actions"><button class="wb-btn primary" id="wb-group-create" type="button">创建群聊</button><span class="wb-form-hint" id="wb-group-hint"></span></div>
+        </section>
+        <section class="wb-section"><div class="wb-section-head"><h2>群聊列表</h2></div><div class="wb-rows" id="wb-group-list"></div></section>
+        <section class="wb-section"><div class="wb-section-head"><h2>线程</h2><span class="wb-form-hint" id="wb-group-run"></span></div>
+          <div class="wb-group-thread" id="wb-group-thread"><p class="wb-empty">选择或新建一个群聊。</p></div>
+          <form class="wb-composer" id="wb-group-form" style="margin-top:12px"><textarea id="wb-group-input" rows="2" maxlength="8000" placeholder="在群里说点什么…"></textarea><div class="wb-composer-row"><span class="wb-hint">02 会派发给群成员</span><button class="wb-send" id="wb-group-send" type="submit">发送</button></div></form>
+        </section>
+      </div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-team" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">AI TEAM</div><h1>团队任务</h1></div></div>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>让 02 拆解并派发给专家</h2></div>
+          <div class="wb-form-grid" style="grid-template-columns:1fr">
+            <label>目标<textarea id="wb-team-goal" rows="4" maxlength="8000" placeholder="例如：只读统计当前项目与任务数量，由两个专家分别执行，最后汇总" style="padding:10px;border-radius:8px;border:1px solid var(--line-strong);background:#0a0d12;color:var(--text);font:13px/1.7 ui-sans-serif,system-ui;resize:vertical"></textarea></label>
+            <label>运行模型<select id="wb-team-model"></select></label>
+          </div>
+          <div class="wb-form-actions"><button class="wb-btn primary" id="wb-team-start" type="button">启动团队</button><span class="wb-form-hint" id="wb-team-hint">02 会规划任务、创建/匹配专家、派发并汇总。</span></div>
+        </section>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>运行记录</h2><button class="wb-link" id="wb-team-refresh" type="button">刷新</button></div>
+          <div class="wb-rows" id="wb-team-runs"></div>
+        </section>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>当前运行</h2></div>
+          <div id="wb-team-detail"><p class="wb-empty">还没有团队任务。</p></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-overview" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">OVERVIEW</div><h1>总览驾驶舱</h1></div></div>
+        <div class="wb-stats" id="wb-overview-stats"></div>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>待我决策</h2><a class="wb-link" href="#tasks">全部任务 →</a></div>
+          <div class="wb-rows" id="wb-overview-approvals"></div>
+        </section>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>最近动态</h2><a class="wb-link" href="#tasks">全部 →</a></div>
+          <div class="wb-rows" id="wb-overview-activity"></div>
+        </section>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>近期重点</h2></div>
+          <div class="wb-rows" id="wb-overview-tasks"></div>
+        </section>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>团队运行状态</h2><a class="wb-link" href="#experts">管理专家 →</a></div>
+          <div class="wb-rows" id="wb-overview-team"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="wb-view wb-split" id="wb-view-tasks" hidden>
+      <div class="wb-split-list">
+        <div class="wb-split-head"><h2>任务</h2><div class="wb-head-actions"><button class="wb-mini" id="wb-task-add" type="button">＋ 新建</button><button class="wb-mini" id="wb-task-refresh" type="button">刷新</button></div></div>
+        <div class="wb-list" id="wb-task-list"></div>
+      </div>
+      <div class="wb-split-detail wb-scroll" id="wb-task-detail"></div>
+    </section>
+
+    <section class="wb-view wb-split" id="wb-view-experts" hidden>
+      <div class="wb-split-list">
+        <div class="wb-split-head"><h2>专家</h2><div class="wb-head-actions"><button class="wb-mini" id="wb-bot-add" type="button">＋ Bot</button><button class="wb-mini" id="wb-expert-refresh" type="button">刷新</button></div></div>
+        <div class="wb-bot-roster" id="wb-bot-roster"></div>
+        <div class="wb-list" id="wb-expert-list"></div>
+      </div>
+      <div class="wb-split-detail wb-scroll" id="wb-expert-detail"></div>
+    </section>
+
+    <section class="wb-view wb-split" id="wb-view-projects" hidden>
+      <div class="wb-split-list">
+        <div class="wb-split-head"><h2>项目</h2><div class="wb-head-actions"><button class="wb-mini" id="wb-project-add" type="button">＋ 新建</button><button class="wb-mini" id="wb-project-import" type="button">导入旧版</button></div></div>
+        <div class="wb-list" id="wb-project-list"></div>
+      </div>
+      <div class="wb-split-detail wb-scroll" id="wb-project-detail"></div>
+    </section>
+
+    <section class="wb-view wb-split" id="wb-view-library" hidden>
+      <div class="wb-split-list">
+        <div class="wb-split-head"><h2>资料库</h2><div class="wb-head-actions"><button class="wb-mini" id="wb-kamc-open" type="button">知识中心</button><button class="wb-mini" id="wb-graph-open" type="button">知识图谱</button><select class="wb-select" id="wb-asset-filter"><option value="all">全部</option><option value="pending">待审</option><option value="approved">已通过</option><option value="rejected">已拒绝</option></select><button class="wb-mini" id="wb-asset-add" type="button">＋ 新建</button></div></div>
+        <div class="wb-list" id="wb-asset-list"></div>
+      </div>
+      <div class="wb-split-detail wb-scroll" id="wb-asset-detail"></div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-kamc" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">KNOWLEDGE & ASSET CENTER · PHASE 1</div><h1>知识中心</h1><p>材料先进入收件箱；AI 只生成处理提案，批准后也只记录意图，不写 Obsidian。</p></div><div class="wb-head-actions"><button class="wb-mini" data-kc-tab="inbox" type="button">收件箱</button><button class="wb-mini" data-kc-tab="review" type="button">审核中心</button><button class="wb-mini" data-kc-tab="objects" type="button">知识对象</button><button class="wb-mini" data-kc-tab="radar" type="button">商业案例</button><button class="wb-mini" data-kc-tab="search" type="button">检索</button></div></div>
+        <div id="wb-kc-inbox">
+          <section class="wb-section">
+            <div class="wb-section-head"><h2>投递材料</h2><span class="wb-form-hint">来源可以是网页、对话、Agent 结果、日报、文件、手动输入</span></div>
+            <form class="wb-provider-form" id="wb-kc-form">
+              <div class="wb-form-grid">
+                <label class="wb-form-wide">标题<input id="wb-kc-title" maxlength="300" placeholder="这条材料是什么"></label>
+                <label>来源类型<select id="wb-kc-source-type"><option value="manual">手动输入</option><option value="web">网页</option><option value="chat">对话</option><option value="agent">Agent 研究</option><option value="radar">商业机会雷达</option><option value="file">本地文件</option><option value="project_result">项目成果</option></select></label>
+                <label>原始发布时间<input id="wb-kc-published" placeholder="例如 2026-11-29 或原文时间"></label>
+                <label class="wb-form-wide">来源 URL<input id="wb-kc-url" maxlength="4000" placeholder="https://..."></label>
+                <label>地区/适用<a id="wb-kc-locale" contenteditable="true" style="min-height:34px;padding:8px;border:1px solid var(--line-strong);border-radius:8px;background:#0a0d12;color:var(--text)"></a></label>
+                <label class="wb-form-wide">原始内容<textarea id="wb-kc-content" rows="8" maxlength="300000" placeholder="完整保留原文，不要先总结。"></textarea></label>
+              </div>
+              <div class="wb-form-actions"><button class="wb-btn primary" type="submit">放入收件箱</button><span class="wb-form-hint" id="wb-kc-hint"></span></div>
+            </form>
+          </section>
+          <section class="wb-section"><div class="wb-section-head"><h2>收件箱</h2></div><div class="wb-rows" id="wb-kc-items"></div></section>
+          <section class="wb-section"><div class="wb-section-head"><h2>材料详情</h2></div><div id="wb-kc-item-detail"><p class="wb-empty">选择一条材料。</p></div></section>
+        </div>
+        <div id="wb-kc-review" hidden>
+          <section class="wb-section"><div class="wb-section-head"><h2>待审提案</h2><button class="wb-link" id="wb-kc-refresh" type="button">刷新</button></div><div class="wb-rows" id="wb-kc-proposals"></div></section>
+          <section class="wb-section"><div class="wb-section-head"><h2>提案详情</h2></div><div id="wb-kc-proposal-detail"><p class="wb-empty">选择一条提案。</p></div></section>
+        </div>
+        <div id="wb-kc-objects" hidden>
+          <section class="wb-section"><div class="wb-section-head"><h2>正式知识对象</h2><span class="wb-form-hint">已写入 Obsidian + SQLite 的知识</span></div><div class="wb-rows" id="wb-kc-object-list"></div></section>
+          <section class="wb-section"><div class="wb-section-head"><h2>对象详情</h2></div><div id="wb-kc-object-detail"><p class="wb-empty">选择一个知识对象。</p></div></section>
+        </div>
+        <div id="wb-kc-radar" hidden>
+          <section class="wb-section"><div class="wb-section-head"><h2>RADAR-P1 商业案例</h2><span class="wb-form-hint">每个案例必须有稳定 case_id 和规范 URL；日报不能直接当案例。</span></div><div class="wb-rows" id="wb-kc-radar-list"></div></section>
+          <section class="wb-section"><div class="wb-section-head"><h2>导入单个案例</h2></div>
+            <form class="wb-provider-form" id="wb-kc-radar-form">
+              <div class="wb-form-grid">
+                <label>case_id<input id="wb-radar-id" maxlength="120" placeholder="例如：radar-20261129-001"></label>
+                <label>标题<input id="wb-radar-title" maxlength="300"></label>
+                <label class="wb-form-wide">原始 URL<input id="wb-radar-url" maxlength="4000" placeholder="https://..."></label>
+                <label class="wb-form-wide">事实（每行一条，需来源）<textarea id="wb-radar-facts" rows="3" placeholder="某产品众筹金额 100 万美元"></textarea></label>
+                <label class="wb-form-wide">AI 推断（每行一条）<textarea id="wb-radar-inferences" rows="3" placeholder="成功可能与便携性有关"></textarea></label>
+                <label class="wb-form-wide">待验证假设（每行一条）<textarea id="wb-radar-hypotheses" rows="3" placeholder="国内市场可能存在类似需求"></textarea></label>
+              </div>
+              <div class="wb-form-actions"><button class="wb-btn primary" type="submit">导入案例</button><span class="wb-form-hint" id="wb-radar-hint"></span></div>
+            </form>
+          </section>
+        </div>
+        <div id="wb-kc-search" hidden>
+          <section class="wb-section"><div class="wb-section-head"><h2>知识检索</h2><span class="wb-form-hint">只返回 active 知识对象</span></div>
+            <div class="wb-form-grid" style="grid-template-columns:1fr auto"><label>查询<input id="wb-kc-search-input" placeholder="关键词，例如 供应链"></label><button class="wb-btn primary" id="wb-kc-search-button" type="button">检索</button></div>
+            <div class="wb-rows" id="wb-kc-search-results"><p class="wb-empty">输入关键词检索。</p></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-graph" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">KNOWLEDGE GRAPH</div><h1>知识图谱</h1><p id="wb-graph-stats">项目、知识资产、Obsidian 笔记与标签</p></div><div class="wb-head-actions"><button class="wb-mini" data-graph-mode="assets" type="button">资产</button><button class="wb-mini" data-graph-mode="knowledge" type="button">知识对象</button><button class="wb-mini" data-graph-mode="sources" type="button">来源</button><button class="wb-mini" data-graph-mode="all" type="button">全部</button><button class="wb-mini" id="wb-graph-reindex" type="button">刷新索引</button></div></div>
+        <div class="wb-graph-wrap"><svg id="wb-graph-svg" viewBox="0 0 960 640" role="img" aria-label="知识图谱"></svg></div>
+        <div class="wb-graph-detail" id="wb-graph-detail"><p class="wb-empty">点击节点查看详情；Obsidian 笔记可直接打开。</p></div>
+      </div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-apps" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">APPLICATIONS</div><h1>应用中心</h1></div></div>
+        <section class="wb-section"><div class="wb-section-head"><h2>已接入与规划中</h2></div><div class="wb-rows" id="wb-apps-list"></div></section>
+      </div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-workstream" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">DEVELOPMENT WORKSTREAM</div><h1 id="wb-ws-title">开发工作流</h1><p id="wb-ws-objective">主线任务与 bug 插队记录</p></div><div class="wb-head-actions"><button class="wb-mini" id="wb-ws-refresh" type="button">刷新</button></div></div>
+        <div class="wb-stats" id="wb-ws-stats"></div>
+        <section class="wb-section"><div class="wb-section-head"><h2>主线</h2><span class="wb-form-hint">bug 不覆盖主线；完成一项再推进下一项</span></div><div class="wb-rows" id="wb-ws-items"></div></section>
+        <section class="wb-section"><div class="wb-section-head"><h2>记录一个 bug / 插队事项</h2></div>
+          <form class="wb-provider-form" id="wb-ws-form">
+            <div class="wb-form-grid">
+              <label>编号<input id="wb-ws-code" maxlength="20" placeholder="B1"></label>
+              <label>标题<input id="wb-ws-name" maxlength="300" placeholder="例如：会话重命名无效"></label>
+              <label class="wb-form-wide">下一步<input id="wb-ws-next" maxlength="2000" placeholder="修复后回到哪个主线项"></label>
+            </div>
+            <div class="wb-form-actions"><button class="wb-btn primary" type="submit">记录 bug</button><span class="wb-form-hint" id="wb-ws-hint"></span></div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <section class="wb-view wb-scroll" id="wb-view-settings" hidden>
+      <div class="wb-page">
+        <div class="wb-page-head"><div><div class="wb-eyebrow">SYSTEM</div><h1>设置</h1></div></div>
+        <section class="wb-section"><div class="wb-section-head"><h2>连接</h2></div><div class="wb-rows" id="wb-settings-connection"></div></section>
+        <section class="wb-section"><div class="wb-section-head"><h2>模型</h2></div><div class="wb-rows" id="wb-settings-model"></div></section>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>模型与 API · 主选 / 备选</h2><div class="wb-head-actions"><button class="wb-mini" id="wb-provider-add" type="button">＋ 添加</button><button class="wb-mini" id="wb-provider-benchmark" type="button">测速并择优</button></div></div>
+          <div class="wb-rows" id="wb-provider-list"></div>
+          <form class="wb-provider-form" id="wb-provider-form" hidden>
+            <input type="hidden" id="wb-p-id"><input type="hidden" id="wb-p-priority">
+            <div class="wb-form-grid">
+              <label>名称<input id="wb-p-name" maxlength="80" placeholder="例如：DeepSeek 主线路"></label>
+              <label>类型<select id="wb-p-kind"><option value="cloud">云端 API</option><option value="local">本地服务</option></select></label>
+              <label class="wb-form-wide">Base URL<input id="wb-p-url" placeholder="https://api.example.com/v1"></label>
+              <label class="wb-form-wide">模型
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input id="wb-p-model" placeholder="可手动填写，或点击右侧获取模型" style="flex:1">
+                  <button class="wb-mini" id="wb-p-fetch" type="button">获取模型</button>
+                </div>
+                <div id="wb-p-models" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px"></div>
+                <span class="wb-form-hint" id="wb-p-models-hint"></span>
+              </label>
+              <label>API Key<input id="wb-p-key" type="password" autocomplete="off" placeholder="留空表示不修改"></label>
+              <label>输入价（元/百万 tokens）<input id="wb-p-price-in" type="number" min="0" step="0.01" value="0"></label>
+              <label>输出价（元/百万 tokens）<input id="wb-p-price-out" type="number" min="0" step="0.01" value="0"></label>
+              <label>单次请求价（元/次）<input id="wb-p-price-request" type="number" min="0" step="0.0001" value="0"></label>
+              <label class="wb-form-wide">备注<input id="wb-p-notes" maxlength="300" placeholder="用途、线路特性等"></label>
+            </div>
+            <div class="wb-form-actions"><button class="wb-btn primary" type="submit">保存</button><button class="wb-btn" type="button" id="wb-provider-cancel">取消</button><span class="wb-form-hint" id="wb-provider-hint"></span></div>
+          </form>
+        </section>
+        <section class="wb-section">
+          <div class="wb-section-head"><h2>旧版工作台</h2><a class="wb-link" href="/legacy.html" target="_blank" rel="noopener">数据页面 ↗</a></div>
+          <div class="wb-rows" id="wb-legacy-info"></div>
+          <div class="wb-legacy-actions"><button class="wb-btn" id="wb-legacy-export" type="button">导出旧版数据备份</button><button class="wb-btn" id="wb-legacy-import" type="button">迁移旧版数据到新版</button></div>
+          <div class="wb-form-hint" id="wb-legacy-status"></div>
+        </section>
+        <section class="wb-section"><div class="wb-section-head"><h2>工作台</h2></div><div class="wb-rows" id="wb-settings-info"></div></section>
+      </div>
+    </section>
+  </main>
+
+  <aside class="wb-side" id="wb-side">
+    <section class="wb-side-block">
+      <div class="wb-side-head"><strong>上下文</strong><button class="wb-link" id="wb-context-refresh" type="button">刷新</button></div>
+      <div class="wb-context" id="wb-context">读取中…</div>
+    </section>
+    <section class="wb-side-block">
+      <div class="wb-side-head"><strong>执行动态</strong><a class="wb-link" href="#tasks">全部 →</a></div>
+      <div class="wb-tasks" id="wb-tasks"></div>
+    </section>
+    <section class="wb-side-block">
+      <div class="wb-side-head"><strong>专家</strong><a class="wb-link" href="#experts">管理 →</a></div>
+      <div class="wb-roster" id="wb-roster"></div>
+    </section>
+  </aside>
+</div>
+<div class="wb-toast" id="wb-toast" hidden></div>
+<div class="wb-file-viewer" id="wb-file-viewer" hidden>
+  <div class="wb-file-backdrop" data-file-close></div>
+  <section class="wb-file-panel" role="dialog" aria-modal="true" aria-label="研究文档">
+    <header class="wb-file-head"><div><div class="wb-eyebrow">LOCAL DOCUMENT</div><strong id="wb-file-path"></strong></div><button class="wb-icon" id="wb-file-close" type="button" title="关闭">×</button></header>
+    <div class="wb-file-content" id="wb-file-content"></div>
+  </section>
+</div>
+<script type="module" src="/src/workbench.js"></script>
+</body>
+</html>

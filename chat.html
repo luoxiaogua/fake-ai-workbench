@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专家对话 · Personal OS</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="chat-workspace">
+<nav class="chat-topnav" aria-label="对话导航">
+  <a href="/">← 返回工作台</a>
+  <a href="/#ai">AI 协作</a>
+  <a href="/team.html">专家团队</a>
+  <a href="/#connections">连接与运行 ↗</a>
+</nav>
+<div class="chat-heading">
+  <div>
+    <p class="eyebrow">PERSONAL OS / 专家对话</p>
+    <h1 id="chat-title">专家对话</h1>
+    <p class="muted" id="chat-subtitle">选择一位专家开始对话</p>
+  </div>
+  <span id="chat-connection" class="connection-badge" role="status">正在连接…</span>
+</div>
+<div class="chat-grid">
+  <aside class="chat-sidebar" id="chat-sidebar">
+    <div class="chat-sidebar-head">
+      <h2>专家</h2>
+      <button id="chat-refresh" class="secondary">刷新</button>
+    </div>
+    <div id="chat-bots"></div>
+  </aside>
+  <section class="chat-conversation" id="chat-conversation">
+    <header class="chat-head">
+      <div>
+        <strong id="chat-bot-name">未选择专家</strong>
+        <small id="chat-bot-info">请从左侧选择专家</small>
+      </div>
+      <div class="chat-actions">
+        <button id="chat-retry" class="secondary hidden">重新连接</button>
+      </div>
+    </header>
+    <div class="chat-activity" id="chat-activity">正在连接…</div>
+    <div class="chat-messages" id="chat-messages" role="log" aria-label="对话消息"></div>
+    <form class="chat-composer" id="chat-form">
+      <textarea id="chat-input" rows="1" placeholder="给专家发送消息…"></textarea>
+      <div class="chat-compose-footer">
+        <span id="chat-counter">0 / 8000</span>
+        <button type="submit" id="chat-send" class="button" disabled>发送</button>
+      </div>
+    </form>
+    <div class="chat-error" id="chat-error"></div>
+  </section>
+</div>
+<script type="module" src="/chat.js"></script>
+</body>
+</html>

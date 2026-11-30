@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAKE · 旧版数据导出与迁移</title>
+<style>
+  :root{color-scheme:dark;--bg:#050608;--text:#e9eaf0;--muted:#8a8f9c;--dim:#5c6270;--line:rgba(255,255,255,.08);--accent:#d8bd93;--ok:#7fd6a4;--bad:#ff9b9b}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 15% 0%,rgba(96,116,255,.10),transparent 60%),radial-gradient(800px 500px at 90% 10%,rgba(216,189,147,.08),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:32px 20px}
+  .wrap{max-width:760px;margin:0 auto;animation:in .35s cubic-bezier(.22,1,.36,1)}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .kicker{font-size:10px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-bottom:14px}
+  h1{font-size:28px;letter-spacing:-.02em;margin:0 0 10px}
+  p{color:var(--muted);font-size:13.5px;line-height:1.8;margin:0 0 18px}
+  .panel{border:1px solid var(--line);border-radius:18px;background:rgba(14,17,23,.9);padding:22px;margin-bottom:16px;backdrop-filter:blur(12px)}
+  .counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+  .count{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+  .count strong{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-bottom:4px}
+  .count span{font-size:10.5px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);text-decoration:none;font-size:13px;cursor:pointer;transition:transform .2s cubic-bezier(.34,1.3,.64,1),background .2s,border-color .2s}
+  button.btn:hover,a.btn:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+  button.btn:active,a.btn:active{transform:scale(.97)}
+  button.btn.primary,a.btn.primary{background:linear-gradient(180deg,#e0c9a4,#c2a274);border-color:transparent;color:#171106;font-weight:600}
+  button.btn:disabled{opacity:.4;cursor:not-allowed}
+  .status{margin-top:14px;font-size:12px;color:var(--muted);white-space:pre-wrap;line-height:1.7}
+  .status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+  .file{font-size:12px;color:var(--muted)}
+  .fine{font-size:11px;color:var(--dim);line-height:1.8;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">FAKE · LEGACY DATA</div>
+  <h1>旧版数据导出与迁移</h1>
+  <p>旧版工作台已下线，但数据仍在当前浏览器的 localStorage 中。这里可以导出备份，并把项目与其余历史内容归档到新版资料库。</p>
+
+  <section class="panel">
+    <h2 style="font-size:15px;margin:0 0 6px">本机旧版数据</h2>
+    <div class="counts" id="counts"></div>
+    <div class="file" id="localState">正在读取…</div>
+    <div class="actions">
+      <button class="btn primary" id="export">导出 JSON 备份</button>
+      <button class="btn" id="import" disabled>迁移到新版资料库</button>
+      <a class="btn" href="/">打开新版工作台 →</a>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="panel">
+    <h2 style="font-size:15px;margin:0 0 6px">从备份文件迁移</h2>
+    <p style="margin-bottom:10px">如果浏览器数据被清理，可以选择之前导出的 JSON 备份文件。</p>
+    <input type="file" id="file" accept="application/json,.json" class="file">
+    <div class="actions"><button class="btn" id="fileImport" disabled>从文件迁移</button></div>
+    <div class="status" id="fileStatus"></div>
+  </section>
+
+  <div class="fine">
+    迁移说明：项目 → 项目中心；任务、收藏、收件箱、每日记录、收支账本、商业机会 → 以"旧版数据归档"的形式进入资料库（可在新版"资料库"查看与检索）。旧版界面不再提供编辑能力。
+  </div>
+</div>
+<script type="module">
+const KEY='personal-os.v1';
+const collections=[['projects','项目'],['tasks','任务'],['items','收藏'],['inbox','收件箱'],['journals','每日记录'],['ledger','收支账本'],['opportunities','商业机会']];
+const $=selector=>document.querySelector(selector);
+let legacy=null;
+
+function normalize(input){
+  if(!input||typeof input!=='object')throw new Error('不是有效的旧版数据');
+  if(input.app==='personal-os'&&input.data)return input.data;
+  return input;
+}
+function render(data){
+  legacy=data;
+  const counts=$('#counts');counts.innerHTML='';
+  for(const [key,label] of collections){
+    const rows=Array.isArray(data?.[key])?data[key]:[];
+    const el=document.createElement('div');el.className='count';
+    el.innerHTML=`<strong>${rows.length}</strong><span>${label}</span>`;
+    counts.append(el);
+  }
+  const total=collections.reduce((sum,[key])=>sum+(Array.isArray(data?.[key])?data[key].length:0),0);
+  $('#localState').textContent=total?`共 ${total} 条旧版记录（数据版本 ${data.schemaVersion??'未知'}）`:'没有检测到旧版数据，可从备份文件迁移。';
+  $('#import').disabled=total===0;
+}
+function readLocal(){
+  const raw=localStorage.getItem(KEY);
+  if(!raw)return null;
+  try{return normalize(JSON.parse(raw));}catch{return null;}
+}
+function download(data,filename){
+  const blob=new Blob([JSON.stringify({app:'personal-os',exportedAt:new Date().toISOString(),data},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function migrate(data,statusEl){
+  statusEl.className='status';statusEl.textContent='正在迁移…';
+  try{
+    const response=await fetch('/api/v3/legacy/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true,data})});
+    const payload=await response.json().catch(()=>null);
+    if(!response.ok||payload?.ok!==true)throw new Error(payload?.error?.code??`HTTP ${response.status}`);
+    const archived=Object.entries(payload.result?.archived??{}).map(([key,value])=>`${key}: ${value.count??0}`).join(' · ');
+    statusEl.className='status ok';
+    statusEl.textContent=`迁移完成。\n项目：导入 ${payload.result?.projects?.imported??0} 个，跳过 ${payload.result?.projects?.skipped??0} 个。\n归档：${archived||'无'}`;
+    return true;
+  }catch(error){
+    statusEl.className='status bad';
+    statusEl.textContent='迁移失败：'+error.message;
+    return false;
+  }
+}
+$('#export').addEventListener('click',()=>{
+  const data=readLocal();
+  if(!data){$('#status').className='status bad';$('#status').textContent='没有可导出的旧版数据。';return;}
+  download(data,`personal-os-legacy-${new Date().toISOString().slice(0,10)}.json`);
+  $('#status').className='status ok';$('#status').textContent='已导出 JSON 备份。';
+});
+$('#import').addEventListener('click',async()=>{
+  if(!legacy)return;
+  const ok=await migrate(legacy,$('#status'));
+  if(ok)$('#status').textContent+='\n可以打开新版资料库查看归档资产。';
+});
+$('#file').addEventListener('change',()=>{
+  $('#fileImport').disabled=!$('#file').files?.length;
+});
+$('#fileImport').addEventListener('click',async()=>{
+  const file=$('#file').files?.[0];if(!file)return;
+  try{
+    const data=normalize(JSON.parse(await file.text()));
+    $('#fileStatus').className='status';$('#fileStatus').textContent='已读取备份，正在迁移…';
+    await migrate(data,$('#fileStatus'));
+  }catch(error){
+    $('#fileStatus').className='status bad';$('#fileStatus').textContent='备份无法解析：'+error.message;
+  }
+});
+render(readLocal());
+</script>
+</body>
+</html>

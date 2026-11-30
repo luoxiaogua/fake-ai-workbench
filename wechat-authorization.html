@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>微信通道授权 · 个人工作台</title>
+  <style>
+    :root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#222a28;background:#f4f6f3}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:28px}.card{width:min(680px,100%);padding:32px;border:1px solid #e1e6e0;border-radius:24px;background:#fff;box-shadow:0 16px 50px #25372b12}.eyebrow{font-size:12px;letter-spacing:.12em;color:#668276;font-weight:700}h1{font-size:28px;margin:10px 0}p{line-height:1.7;color:#56625c}.notice{background:#f4f7f3;border-radius:14px;padding:16px;margin:22px 0}.notice strong{color:#243d31}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}button{border:0;border-radius:11px;padding:12px 18px;font-size:14px;font-weight:650;cursor:pointer;background:#16734b;color:#fff}button.secondary{background:#eaf0eb;color:#31513f}button:disabled{opacity:.5;cursor:default}.qrbox{min-height:16px;display:grid;place-items:center;margin:22px 0}.qrbox img{width:340px;height:340px;max-width:100%;border:12px solid white;box-shadow:0 2px 14px #00000012}.status{min-height:28px;font-weight:600;color:#315d47}.small{font-size:12px;color:#7b8580}.hidden{display:none}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">PERSONAL OS · 微信通道</div>
+    <h1>连接腾讯 iLink 微信通道</h1>
+    <p>此连接绑定一个微信消息机器人，只处理该通道的消息；不会读取你的个人微信聊天列表或历史记录。</p>
+    <div class="notice"><strong>授权与数据范围</strong><p>二维码由腾讯 iLink（<code>ilinkai.weixin.qq.com</code>）提供。扫码确认后，该机器人通道的消息会经腾讯服务传输。腾讯插件会将 Bot token 以明文 JSON 保存在 <code>data/openclaw-local/openclaw-weixin/accounts/</code>（Git 已忽略）。你可手动启停新消息接收；消息只暂存在运行内存，自动回复和发送功能未启用。</p></div>
+    <div class="actions"><button id="start">获取腾讯授权二维码</button><button id="wait" class="secondary hidden">我已扫码，等待手机确认</button><button id="receive" class="secondary hidden">开始接收新消息</button><button id="stop" class="secondary hidden">停止接收</button></div>
+    <div id="qrbox" class="qrbox"></div>
+    <div id="status" class="status" role="status">准备就绪。点击按钮后才会联系腾讯 iLink。</div>
+    <section id="inbox" class="hidden"><h2>通道新消息</h2><p id="receiveStatus" class="small">不发送回复；消息只保留在当前本机服务运行期间，重启后清除。</p><div id="messages"></div></section>
+    <p class="small">授权过程在本机回环地址运行。二维码不会上传到工作台或第三方二维码服务。</p>
+  </main>
+  <script src="/wechat-authorization.js" defer></script>
+</body>
+</html>

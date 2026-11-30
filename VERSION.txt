@@ -1,0 +1,2 @@
+﻿FAKE portable build 2026-11-30
+No API keys, tokens, user databases or browser profiles are included.
